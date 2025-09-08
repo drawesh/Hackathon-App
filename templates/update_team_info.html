@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Update Team Information{% endblock %}
+
+{% block content %}
+<div class="container-fluid d-flex justify-content-center">
+    <div class="col-lg-8 col-md-10 col-sm-12">
+        <div class="page-header">
+            <h1>Update Team Information</h1>
+        </div>
+
+        <form method="POST" id="update-team-form">
+            {{ form.hidden_tag() }}
+
+            <div class="p-3 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+                <h4>Participation Type</h4>
+                <div class="mb-3">
+                    {{ form.participation_type.label(class="form-label") }}
+                    {{ form.participation_type(class="form-select", id="participation-type") }}
+                </div>
+            </div>
+
+            <div class="p-3 bg-white bg-opacity-75 rounded shadow-sm mb-4" id="team-size-container" style="display:none;">
+                <h4>Team Size</h4>
+                <div class="mb-3">
+                    {{ form.team_size.label(class="form-label") }}
+                    {{ form.team_size(class="form-select", id="team-size") }}
+                </div>
+            </div>
+
+            <div class="p-3 bg-white bg-opacity-75 rounded shadow-sm mb-4" id="team-name-container">
+                <h4>Team Name</h4>
+                <div class="mb-3">
+                    {{ form.team_name.label(class="form-label") }}
+                    {{ form.team_name(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="p-3 bg-white bg-opacity-75 rounded shadow-sm mb-4" id="team-members-container" style="display:none;">
+                <h4>Team Members</h4>
+                {% for i in range(4) %}
+                <div class="mb-3 member-box" id="member-box-{{ i+1 }}" style="display:none;">
+                    <label for="member{{ i+1 }}_email" class="form-label">Member {{ i+1 }} Email</label>
+                    <div class="input-group mb-2">
+                        <input type="email" class="form-control" id="member{{ i+1 }}_email" name="member{{ i+1 }}_email" placeholder="Enter email" value="{{ form['member' + (i+1)|string + '_email'].data or '' }}" {% if i == 0 %}readonly{% endif %}>
+                        {% if i != 0 %}
+                        <button type="button" class="btn btn-outline-primary invite-btn" data-member="{{ i+1 }}">Invite</button>
+                        {% endif %}
+                    </div>
+                    <label for="member{{ i+1 }}_name" class="form-label">Member {{ i+1 }} Name</label>
+                    <input type="text" class="form-control mb-2" id="member{{ i+1 }}_name" name="member{{ i+1 }}_name" placeholder="Enter name" value="{{ form['member' + (i+1)|string + '_name'].data or '' }}" {% if i == 0 %}readonly{% endif %}>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="member{{ i+1 }}_captain" name="member{{ i+1 }}_captain" {{ 'checked disabled' if i == 0 else ('checked' if form['member' + (i+1)|string + '_captain'].data else '') }}>
+                        <label class="form-check-label" for="member{{ i+1 }}_captain">
+                            Appoint as Captain
+                        </label>
+                    </div>
+                    {% if i == 0 %}
+                    <small class="text-muted">You are the team captain.</small>
+                    {% endif %}
+                    <hr>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary px-5">Update Team Info</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const participationTypeSelect = document.getElementById('participation-type');
+    const teamSizeContainer = document.getElementById('team-size-container');
+    const teamSizeSelect = document.getElementById('team-size');
+    const teamMembersContainer = document.getElementById('team-members-container');
+    const teamNameContainer = document.getElementById('team-name-container');
+    const memberBoxes = document.querySelectorAll('.member-box');
+
+    function updateVisibility() {
+        if (participationTypeSelect.value === 'team') {
+            teamSizeContainer.style.display = 'block';
+            teamMembersContainer.style.display = 'block';
+            teamNameContainer.style.display = 'block';
+            const size = parseInt(teamSizeSelect.value);
+            memberBoxes.forEach((box, index) => {
+                box.style.display = (index < size) ? 'block' : 'none';
+            });
+        } else if (participationTypeSelect.value === 'solo') {
+            teamSizeContainer.style.display = 'none';
+            teamMembersContainer.style.display = 'none';
+            teamNameContainer.style.display = 'block';
+            memberBoxes.forEach(box => box.style.display = 'none');
+        } else {
+            teamSizeContainer.style.display = 'none';
+            teamMembersContainer.style.display = 'none';
+            teamNameContainer.style.display = 'none';
+            memberBoxes.forEach(box => box.style.display = 'none');
+        }
+    }
+
+    participationTypeSelect.addEventListener('change', updateVisibility);
+    teamSizeSelect.addEventListener('change', updateVisibility);
+
+    updateVisibility();
+
+    // Invite button click handler
+    const inviteButtons = document.querySelectorAll('.invite-btn');
+    inviteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const memberIndex = this.getAttribute('data-member');
+            const emailInput = document.getElementById(`member${memberIndex}_email`);
+            const nameInput = document.getElementById(`member${memberIndex}_name`);
+            const email = emailInput.value.trim();
+            const name = nameInput.value.trim();
+
+            if (!email) {
+                alert('Please enter an email to send an invitation.');
+                return;
+            }
+            if (!name) {
+                alert('Please enter a name for the team member.');
+                return;
+            }
+
+            // Send invitation email via AJAX
+            fetch('{{ url_for("main.send_invitation_email") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: email, name: name })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Invitation sent successfully to ' + name + ' (' + email + ')');
+                    // Mark as invited visually
+                    this.innerHTML = '<i class="fas fa-check"></i> Invited';
+                    this.classList.remove('btn-outline-primary');
+                    this.classList.add('btn-success');
+                    this.disabled = true;
+                } else {
+                    alert('Failed to send invitation: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error sending invitation: ' + error);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Update Project Information{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Update Project Information</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+            {{ form.title.label(class="form-label") }}
+            {{ form.title(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ form.domain.label(class="form-label") }}
+            {{ form.domain(class="form-select") }}
+        </div>
+        <div class="mb-3">
+            {{ form.abstract.label(class="form-label") }}
+            {{ form.abstract(class="form-control", rows=5) }}
+        </div>
+        <div class="mb-3">
+            {{ form.blueprint_file.label(class="form-label") }}
+            {{ form.blueprint_file(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ form.code_files.label(class="form-label") }}
+            {{ form.code_files(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ form.video_link.label(class="form-label") }}
+            {{ form.video_link(class="form-control") }}
+        </div>
+        <div class="mt-4">
+            {{ form.submit(class="btn btn-primary") }}
+        </div>
+    </form>
+</div>
+{% endblock %}

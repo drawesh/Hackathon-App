@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Project{% endblock %}
+
+{% block content %}
+<div class="container-fluid d-flex justify-content-center">
+    <div class="col-lg-8 col-md-10 col-sm-12">
+        <div class="page-header">
+            <h1>Submit Project</h1>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="p-4 bg-white bg-opacity-75 rounded shadow-sm">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+                {{ form.project_title.label(class="form-label") }}
+                {{ form.project_title(class="form-control") }}
+            </div>
+
+            <div class="mb-4">
+                {{ form.domain.label(class="form-label") }}
+                {{ form.domain(class="form-control") }}
+            </div>
+
+            <div class="mb-4">
+                {{ form.abstract.label(class="form-label") }}
+                {{ form.abstract(class="form-control", rows=5) }}
+            </div>
+
+            <div class="mb-4">
+                {{ form.blueprint_file.label(class="form-label") }}
+                {{ form.blueprint_file(class="form-control") }}
+            </div>
+
+            <div class="mb-4">
+                {{ form.code_files.label(class="form-label") }}
+                {{ form.code_files(class="form-control") }}
+            </div>
+
+            <div class="mb-4">
+                {{ form.video_link.label(class="form-label") }}
+                {{ form.video_link(class="form-control") }}
+            </div>
+
+            <div class="text-center">
+                {{ form.submit(class="btn btn-primary px-5") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

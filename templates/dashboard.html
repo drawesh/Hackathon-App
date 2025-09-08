@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid d-flex justify-content-center">
+    <div class="col-lg-8 col-md-10 col-sm-12">
+        <div class="page-header">
+            <h1>Dashboard</h1>
+        </div>
+
+        <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+            <h4 class="text-center mb-3">Welcome, {{ current_user.full_name }}!</h4>
+            <div class="text-center">
+                <i class="fas fa-user-circle fa-3x text-primary mb-3"></i>
+            </div>
+        </div>
+
+            {% if team %}
+            <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+                <h4 class="text-center mb-3">Your Team</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Team Name:</strong> {{ team.name }}</p>
+                        <p><strong>Project:</strong> {{ team.project_title }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Domain:</strong> {{ team.domain }}</p>
+                        <p><strong>Role:</strong> {% if team.captain_id == current_user.id %}Captain{% else %}Member{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if project %}
+            <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+                <h4 class="text-center mb-3">Project Status</h4>
+                <div class="alert alert-success text-center">
+                    <i class="fas fa-check-circle me-2"></i>Project Submitted
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Abstract:</strong></p>
+                        <p class="text-muted">{{ project.abstract }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        {% if project.blueprint_file %}
+                        <p><strong>Blueprint:</strong> <a href="{{ url_for('static', filename='uploads/' + project.blueprint_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">Download</a></p>
+                        {% endif %}
+                        {% if project.code_files %}
+                        <p><strong>Code Files:</strong> <a href="{{ url_for('static', filename='uploads/' + project.code_files) }}" target="_blank" class="btn btn-outline-primary btn-sm">Download</a></p>
+                        {% endif %}
+                        {% if project.video_link %}
+                        <p><strong>Video Demo:</strong> <a href="{{ project.video_link }}" target="_blank" class="btn btn-outline-primary btn-sm">View Video</a></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+                <h4 class="text-center mb-3">Project Status</h4>
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-exclamation-triangle me-2"></i>No project submitted yet.
+                </div>
+                <div class="text-center">
+                    <a href="{{ url_for('main.submit_project') }}" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>Submit Project
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+                <h4 class="text-center mb-3">Team Status</h4>
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-users me-2"></i>You are not part of any team.
+                </div>
+                <div class="text-center">
+                    <a href="{{ url_for('main.create_team') }}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Create Team
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm">
+                <h4 class="text-center mb-3">Quick Actions</h4>
+                <div class="row text-center">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.team_info') }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-users me-2"></i>Team Info
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.project_info') }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-project-diagram me-2"></i>Project Info
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.notices') }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-bell me-2"></i>Notices
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.update_team_info') }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-edit me-2"></i>Update Team
+                        </a>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+{% endblock %}

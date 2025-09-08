@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="page-header">
+        <h1>Settings</h1>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <h4>General Settings</h4>
+        <p>Here you can add general settings options in the future.</p>
+    </div>
+
+    <div class="card p-4">
+        <h4>Delete Account</h4>
+        <p class="text-danger">Warning: This action is irreversible. Deleting your account will remove all your data as described.</p>
+        <form method="POST" action="{{ url_for('main.delete_account') }}">
+            {{ delete_form.hidden_tag() }}
+            <div class="mb-3">
+                <label for="confirm_delete" class="form-label">Please confirm you want to delete your account</label>
+                {{ delete_form.confirm_delete(class="form-check-input", id="confirm_delete") }}
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Enter your password to confirm</label>
+                {{ delete_form.password(class="form-control", id="password") }}
+                {% if delete_form.password.errors %}
+                    <div class="text-danger">
+                        {% for error in delete_form.password.errors %}
+                            <small>{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn btn-danger">Delete Account</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

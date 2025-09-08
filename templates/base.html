@@ -1,0 +1,546 @@
+-<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hackathon App{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+            border-bottom: 3px solid #3498db;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #ecf0f1 !important;
+        }
+        .navbar-brand:hover {
+            color: #3498db !important;
+        }
+        .nav-link {
+            color: #bdc3c7 !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+        }
+        .nav-link:hover {
+            color: #3498db !important;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: 5px;
+        }
+        .dropdown-menu {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .dropdown-item {
+            color: #bdc3c7 !important;
+            transition: all 0.3s ease;
+        }
+        .dropdown-item:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: #ecf0f1 !important;
+        }
+        .btn-logout {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .page-header h1 {
+            margin: 0;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #21618c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+        #threejs-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .user-info {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid #3498db;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+<a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-trophy me-2"></i>SRM Hackathon 8
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                {% if current_user.is_authenticated %}
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.dashboard') }}">
+                                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                                </a>
+                            </li>
+
+                            <!-- Team Management Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="teamDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-users me-1"></i>Team
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('main.create_team') }}">
+                                        <i class="fas fa-plus-circle me-2"></i>Create Team
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.team_info') }}">
+                                        <i class="fas fa-info-circle me-2"></i>Team Info
+                                    </a></li>
+                                </ul>
+                            </li>
+
+                            <!-- Project Management Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="projectDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-project-diagram me-1"></i>Project
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('main.submit_project') }}">
+                                        <i class="fas fa-upload me-2"></i>Submit Project
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.project_info') }}">
+                                        <i class="fas fa-file-alt me-2"></i>Project Info
+                                    </a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('main.notices') }}">
+                                    <i class="fas fa-bell me-1"></i>Notices
+                                </a>
+                            </li>
+                        </ul>
+
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user-circle me-1"></i>{{ current_user.full_name }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><h6 class="dropdown-header">{{ current_user.email }}</h6></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.profile') }}">
+                                        <i class="fas fa-user me-2"></i>Profile
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.settings') }}">
+                                        <i class="fas fa-cog me-2"></i>Settings
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('main.logout') }}">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                {% else %}
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+<a class="nav-link" href="{{ url_for('main.register') }}">
+                                <i class="fas fa-user-plus me-1"></i>Register
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.login') }}">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login
+                            </a>
+                        </li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div id="threejs-container"></div>
+
+    <div class="container-fluid">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'danger' else 'info-circle' if category == 'info' else 'check-circle' }}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Enhanced Three.js background with dynamic domains and special effects
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('threejs-container').appendChild(renderer.domElement);
+
+        // Add ambient lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+        scene.add(ambientLight);
+
+        // Add directional light with shadows
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(10, 10, 5);
+        directionalLight.castShadow = true;
+        directionalLight.shadow.mapSize.width = 2048;
+        directionalLight.shadow.mapSize.height = 2048;
+        scene.add(directionalLight);
+
+        // Add point lights for dynamic lighting
+        const pointLight1 = new THREE.PointLight(0x3498db, 0.5, 50);
+        pointLight1.position.set(-10, 5, -5);
+        scene.add(pointLight1);
+
+        const pointLight2 = new THREE.PointLight(0xe74c3c, 0.5, 50);
+        pointLight2.position.set(10, -5, -5);
+        scene.add(pointLight2);
+
+        // Particle system for background effects
+        const particleGeometry = new THREE.BufferGeometry();
+        const particleCount = 500;
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 100;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 100;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 50 - 10;
+
+            colors[i * 3] = Math.random();
+            colors[i * 3 + 1] = Math.random();
+            colors[i * 3 + 2] = Math.random();
+        }
+
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMaterial = new THREE.PointsMaterial({
+            size: 0.5,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particles = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(particles);
+
+        // Domain mapping with enhanced 3D elements
+        const domainMapping = {
+            'ai_ml': { geometry: 'sphere', color: 0xff6347, name: 'AI/ML' },
+            'web_dev': { geometry: 'plane', color: 0x1e90ff, name: 'Web Development' },
+            'mobile_dev': { geometry: 'capsule', color: 0x32cd32, name: 'Mobile Development' },
+            'iot': { geometry: 'sphere', color: 0xffa500, name: 'IoT' },
+            'blockchain': { geometry: 'torus', color: 0x8a2be2, name: 'Blockchain' },
+            'cybersecurity': { geometry: 'octahedron', color: 0xdc143c, name: 'Cybersecurity' },
+            'data_science': { geometry: 'icosahedron', color: 0x00ced1, name: 'Data Science' },
+            'game_dev': { geometry: 'cone', color: 0xff1493, name: 'Game Development' },
+            'cloud_computing': { geometry: 'sphere', color: 0x87ceeb, name: 'Cloud Computing' },
+            'robotics': { geometry: 'cylinder', color: 0x708090, name: 'Robotics' },
+            'ar_vr': { geometry: 'ring', color: 0x9932cc, name: 'AR/VR' },
+            'fintech': { geometry: 'torusKnot', color: 0x228b22, name: 'FinTech' },
+            'healthtech': { geometry: 'sphere', color: 0xff69b4, name: 'HealthTech' },
+            'edtech': { geometry: 'box', color: 0x8b4513, name: 'EdTech' },
+            'agritech': { geometry: 'plane', color: 0x32cd32, name: 'AgriTech' },
+            'ecommerce': { geometry: 'dodecahedron', color: 0xff8c00, name: 'E-commerce' },
+            'social_impact': { geometry: 'sphere', color: 0x4169e1, name: 'Social Impact' },
+            'sustainability': { geometry: 'sphere', color: 0x228b22, name: 'Sustainability' },
+            'quantum_computing': { geometry: 'torusKnot', color: 0x9400d3, name: 'Quantum Computing' },
+            'other': { geometry: 'box', color: 0x808080, name: 'Other' }
+        };
+
+        // Get domains from Flask template context
+        const activeDomains = [];
+        const domainElements = [];
+        const domainLabels = [];
+
+        // Create geometry functions
+        function createGeometry(type, size = 1) {
+            switch(type) {
+                case 'sphere': return new THREE.SphereGeometry(size, 16, 16);
+                case 'box': return new THREE.BoxGeometry(size, size, size);
+                case 'cone': return new THREE.ConeGeometry(size * 0.8, size * 1.2, 8);
+                case 'cylinder': return new THREE.CylinderGeometry(size * 0.3, size * 0.3, size * 2, 8);
+                case 'torus': return new THREE.TorusGeometry(size, size * 0.3, 8, 16);
+                case 'torusKnot': return new THREE.TorusKnotGeometry(size * 0.6, size * 0.2, 64, 8);
+                case 'octahedron': return new THREE.OctahedronGeometry(size);
+                case 'icosahedron': return new THREE.IcosahedronGeometry(size);
+                case 'dodecahedron': return new THREE.DodecahedronGeometry(size);
+                case 'capsule': return new THREE.CapsuleGeometry(size * 0.5, size, 4, 8);
+                case 'ring': return new THREE.RingGeometry(size * 0.8, size * 1.2, 16);
+                case 'plane': return new THREE.PlaneGeometry(size * 2, size * 2, 10, 10);
+                default: return new THREE.SphereGeometry(size, 16, 16);
+            }
+        }
+
+        // Create domain elements based on active domains
+        if (activeDomains.length > 0) {
+            activeDomains.forEach((domain, index) => {
+                if (domainMapping[domain]) {
+                    const config = domainMapping[domain];
+                    const geometry = createGeometry(config.geometry, 0.8);
+                    const material = new THREE.MeshPhongMaterial({
+                        color: config.color,
+                        wireframe: true,
+                        transparent: true,
+                        opacity: 0.7,
+                        shininess: 100
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+
+                    // Position elements in a circular pattern
+                    const angle = (index / activeDomains.length) * Math.PI * 2;
+                    const radius = 8;
+                    mesh.position.set(
+                        Math.cos(angle) * radius,
+                        Math.sin(index * 0.5) * 3,
+                        Math.sin(angle) * radius - 8
+                    );
+
+                    mesh.userData = { domain: domain, name: config.name, originalPosition: mesh.position.clone() };
+                    domainElements.push(mesh);
+                    scene.add(mesh);
+                }
+            });
+        } else {
+            // Default elements if no domains
+            const defaultElements = [
+                { geometry: 'sphere', color: 0x3498db, position: [-3, 2, -5] },
+                { geometry: 'box', color: 0xe74c3c, position: [3, -1, -7] },
+                { geometry: 'torus', color: 0x2ecc71, position: [0, -3, -6] }
+            ];
+
+            defaultElements.forEach((config, index) => {
+                const geometry = createGeometry(config.geometry);
+                const material = new THREE.MeshPhongMaterial({
+                    color: config.color,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.6,
+                    shininess: 100
+                });
+
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(...config.position);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                domainElements.push(mesh);
+                scene.add(mesh);
+            });
+        }
+
+        // Mouse interaction
+        const mouse = new THREE.Vector2();
+        const raycaster = new THREE.Raycaster();
+        let hoveredElement = null;
+
+        function onMouseMove(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(domainElements);
+
+            if (intersects.length > 0) {
+                if (hoveredElement !== intersects[0].object) {
+                    if (hoveredElement) {
+                        hoveredElement.material.emissive.setHex(0x000000);
+                        hoveredElement.scale.setScalar(1);
+                    }
+                    hoveredElement = intersects[0].object;
+                    hoveredElement.material.emissive.setHex(hoveredElement.material.color.getHex() * 0.3);
+                    hoveredElement.scale.setScalar(1.2);
+
+                    // Show tooltip
+                    showTooltip(hoveredElement.userData.name || 'Domain Element', event.clientX, event.clientY);
+                }
+            } else {
+                if (hoveredElement) {
+                    hoveredElement.material.emissive.setHex(0x000000);
+                    hoveredElement.scale.setScalar(1);
+                    hideTooltip();
+                }
+                hoveredElement = null;
+            }
+        }
+
+        function showTooltip(text, x, y) {
+            let tooltip = document.getElementById('domain-tooltip');
+            if (!tooltip) {
+                tooltip = document.createElement('div');
+                tooltip.id = 'domain-tooltip';
+                tooltip.style.position = 'fixed';
+                tooltip.style.background = 'rgba(0,0,0,0.8)';
+                tooltip.style.color = 'white';
+                tooltip.style.padding = '5px 10px';
+                tooltip.style.borderRadius = '5px';
+                tooltip.style.pointerEvents = 'none';
+                tooltip.style.zIndex = '1000';
+                tooltip.style.fontSize = '12px';
+                document.body.appendChild(tooltip);
+            }
+            tooltip.textContent = text;
+            tooltip.style.left = x + 10 + 'px';
+            tooltip.style.top = y - 10 + 'px';
+            tooltip.style.display = 'block';
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('domain-tooltip');
+            if (tooltip) {
+                tooltip.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('mousemove', onMouseMove);
+
+        camera.position.z = 5;
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.001;
+
+            // Animate particles
+            const positions = particles.geometry.attributes.position.array;
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3 + 1] += Math.sin(time + i * 0.01) * 0.01;
+                positions[i * 3] += Math.cos(time + i * 0.01) * 0.005;
+            }
+            particles.geometry.attributes.position.needsUpdate = true;
+
+            // Animate domain elements
+            domainElements.forEach((element, index) => {
+                element.rotation.x += 0.003 * (index % 3 + 1);
+                element.rotation.y += 0.004 * (index % 4 + 1);
+
+                // Floating motion
+                element.position.y = element.userData?.originalPosition?.y +
+                    Math.sin(time * 0.5 + index) * 0.5;
+
+                // Pulsing effect
+                const scale = 1 + Math.sin(time * 2 + index) * 0.1;
+                if (element !== hoveredElement) {
+                    element.scale.setScalar(scale);
+                }
+            });
+
+            // Animate lights
+            pointLight1.position.x = Math.sin(time) * 10;
+            pointLight1.position.z = Math.cos(time) * 5 - 5;
+            pointLight2.position.x = Math.cos(time) * 10;
+            pointLight2.position.z = Math.sin(time) * 5 - 5;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Add click interaction for domain elements
+        window.addEventListener('click', (event) => {
+            if (hoveredElement) {
+                // Add click effect
+                const originalScale = hoveredElement.scale.clone();
+                hoveredElement.scale.setScalar(1.5);
+                setTimeout(() => {
+                    hoveredElement.scale.copy(originalScale);
+                }, 200);
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

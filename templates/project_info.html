@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Project Information{% endblock %}
+
+{% block content %}
+<div class="container-fluid d-flex justify-content-center">
+    <div class="col-lg-8 col-md-10 col-sm-12">
+        <div class="page-header">
+            <h1>Project Information</h1>
+        </div>
+
+        <div class="p-4 bg-white bg-opacity-75 rounded shadow-sm mb-4">
+            <h4 class="text-center mb-3">Team: {{ team.name }}</h4>
+            {% if project %}
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Title:</strong> {{ team.project_title }}</p>
+                    <p><strong>Domain:</strong> {{ team.domain }}</p>
+                    <p><strong>Abstract:</strong></p>
+                    <p class="text-muted">{{ project.abstract }}</p>
+                </div>
+                <div class="col-md-6">
+                    {% if project.blueprint_file %}
+                    <p><strong>Blueprint:</strong> <a href="{{ url_for('static', filename='uploads/' + project.blueprint_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">Download</a></p>
+                    {% endif %}
+                    {% if project.code_files %}
+                    <p><strong>Code Files:</strong> <a href="{{ url_for('static', filename='uploads/' + project.code_files) }}" target="_blank" class="btn btn-outline-primary btn-sm">Download</a></p>
+                    {% endif %}
+                    {% if project.video_link %}
+                    <p><strong>Video Demo:</strong> <a href="{{ project.video_link }}" target="_blank" class="btn btn-outline-primary btn-sm">View Video</a></p>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle me-2"></i>No project submitted yet.
+            </div>
+            {% endif %}
+        </div>
+
+        {% if is_captain %}
+        <div class="text-center">
+            <a href="{{ url_for('main.update_project_info') }}" class="btn btn-primary mt-3">
+                <i class="fas fa-edit me-2"></i>Edit Project Info
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
